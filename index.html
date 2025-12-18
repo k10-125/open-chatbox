@@ -1,0 +1,82 @@
+
+<html>
+<head>
+  <title>Open Public Chat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: Arial;
+      background: #f2f2f2;
+      padding: 10px;
+    }
+    #chat {
+      height: 350px;
+      overflow-y: auto;
+      background: white;
+      padding: 10px;
+      border-radius: 5px;
+    }
+    input, button {
+      padding: 10px;
+      margin-top: 5px;
+      width: 100%;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+
+<h2>🌍 Open Public Chat</h2>
+
+<input id="username" placeholder="Enter username">
+
+<div id="chat"></div>
+
+<input id="message" placeholder="Type your message">
+<button onclick="sendMessage()">Send</button>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+<script>
+  const firebaseConfig = {
+  	apiKey: "AIzaSyCVIFp4w84VNNUIlPgubK4uENNVXL4QKdo",
+  	authDomain: "open-chatbox.firebaseapp.com",
+  	databaseURL: "https://open-chatbox-default-rtdb.firebaseio.com",
+ 	projectId: "open-chatbox",
+  	storageBucket: "open-chatbox.firebasestorage.app",
+  	messagingSenderId: "531508735160",
+  	appId: "1:531508735160:web:4d14d883e551edf7f2984d"  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  function sendMessage() {
+    const user = document.getElementById("username").value.trim();
+    const msg = document.getElementById("message").value.trim();
+
+    if (user === "" || msg === "") return;
+
+    db.ref("messages").push({
+      user: user,
+      text: msg,
+      time: Date.now()
+    });
+
+    document.getElementById("message").value = "";
+  }
+
+  db.ref("messages").limitToLast(100).on("child_added", function(snapshot) {
+    const data = snapshot.val();
+    const chat = document.getElementById("chat");
+    chat.innerHTML += `<p><b>${data.user}:</b> ${data.text}</p>`;
+    chat.scrollTop = chat.scrollHeight;
+  });
+</script>
+
+</body>
+</html>
